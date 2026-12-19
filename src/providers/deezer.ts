@@ -3,7 +3,7 @@ import type { QobuzProvider, QobuzStream, QobuzTrack, Quality } from '../types.j
 import { MonochromeProvider } from './monochrome.js';
 import { UpstreamError } from './http.js';
 
-const ISRC_PATTERN = /^[A-Z]{2}[A-Z0-9]{3}\\d{7}$/;
+const ISRC_PATTERN = /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/;
 const BASE_URL = 'https://dzr.tabs-vs-spaces.wtf';
 
 export class DeezerFallbackProvider implements QobuzProvider {
