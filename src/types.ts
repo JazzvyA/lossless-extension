@@ -11,6 +11,8 @@ export interface QobuzTrack {
   audioQuality?: string;
   audioModes?: string[];
   atmos?: boolean;
+  /** Recording identifier used by ISRC-based fallback resolvers. */
+  isrc?: string;
 }
 
 export interface QobuzStream {
@@ -32,6 +34,6 @@ export interface QobuzProvider {
   getStream(trackId: string, quality: Quality, atmos: string): Promise<QobuzStream | null>;
 }
 
-export interface PublicTrack extends Omit<QobuzTrack, 'upstreamId'> {
+export interface PublicTrack extends Omit<QobuzTrack, 'upstreamId' | 'isrc'> {
   id: string;
 }
