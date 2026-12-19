@@ -5,7 +5,11 @@ import { UpstreamError } from './http.js';
 type RecordValue = Record<string, unknown>;
 
 export class RemoteAddonProvider implements QobuzProvider {
-  constructor(private readonly config: Config, private readonly configuredBaseUrl?: string) {}
+  constructor(
+    private readonly config: Config,
+    private readonly configuredBaseUrl?: string,
+    private readonly sourceName = 'Deezer',
+  ) {}
 
   async search(query: string, quality: Quality, atmos: string): Promise<QobuzTrack[]> {
     const body = await this.request('/search', { q: query, quality, atmos });
@@ -33,14 +37,28 @@ export class RemoteAddonProvider implements QobuzProvider {
     const timeout = setTimeout(() => controller.abort(), this.config.requestTimeoutMs);
     try {
       const response = await fetch(url, { headers: { accept: 'application/json' }, signal: controller.signal });
-      let body: unknown;
-      try { body = await response.json(); } catch { throw new UpstreamError(502, 'Deezer backend returned invalid JSON'); }
-      if (!response.ok) throw new UpstreamError(response.status === 404 ? 404 : 502, 'Deezer backend request failed');
-      return body;
+
+      // Check the status before parsing JSON: unavailable services often return
+      // an HTML error page, which should not hide the actual HTTP status.
+      if (!response.ok) {
+        const status = response.status === 429 ? 503 : response.status >= 500 ? response.status : 502;
+        throw new UpstreamError(status, `${this.sourceName} backend returned HTTP ${response.status}`);
+      }
+
+      try {
+        return await response.json();
+      } catch {
+        throw new UpstreamError(502, `${this.sourceName} backend returned invalid JSON`);
+      }
     } catch (error) {
       if (error instanceof UpstreamError) throw error;
-      throw new UpstreamError(502, 'Deezer backend request failed');
-    } finally { clearTimeout(timeout); }
+      if (error instanceof Error && error.name === 'AbortError') {
+        throw new UpstreamError(504, `${this.sourceName} backend request timed out`);
+      }
+      throw new UpstreamError(502, `${this.sourceName} backend request failed`);
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 }
 

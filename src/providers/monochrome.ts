@@ -56,7 +56,9 @@ function toTrack(raw: RecordValue): QobuzTrack | null {
   return {
     upstreamId: String(id), title: title.trim(), artist: artists.join(', ') || undefined,
     artworkURL: typeof raw.artwork === 'string' ? raw.artwork : undefined,
-    duration, format: 'flac', audioQuality: 'LOSSLESS',
+    duration,
+    isrc: typeof raw.isrc === 'string' && /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/i.test(raw.isrc.trim()) ? raw.isrc.trim().toUpperCase() : undefined,
+    format: 'flac', audioQuality: 'LOSSLESS',
   };
 }
 
