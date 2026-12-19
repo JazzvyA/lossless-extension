@@ -51,7 +51,7 @@ function createUnguardedSource(config: Config, source: IsolatedSource): QobuzPro
   if (source === 'qobuzdl') return new QobuzDlProvider({ ...config, apiBaseUrl: config.apiBaseUrl ?? 'https://qobuz-dll.foreyou.workers.dev' });
   if (source === 'monochrome') return new MonochromeProvider(config);
   if (source === 'deezer') return new RemoteAddonProvider(config);
-  if (source === 'eljohnzc') return new RemoteAddonProvider(config, config.eljohnzcBaseUrl);
+  if (source === 'eljohnzc') return new RemoteAddonProvider(config, config.eljohnzcBaseUrl, 'Eljohnzc');
   if (source === 'instable') return new InstableProvider(config);
   return new LastBabeProvider(config);
 }
