@@ -7,6 +7,7 @@ import { LastBabeProvider } from './lastbabe.js';
 import { createRacingProvider } from './racing.js';
 import { MonochromeProvider } from './monochrome.js';
 import { RemoteAddonProvider } from './remote-addon.js';
+import { DeezerFallbackProvider } from './deezer.js';
 import { InstableProvider } from './instable.js';
 import { CircuitBreakerProvider, DEFAULT_BREAKER, type BreakerOptions } from './breaker.js';
 
@@ -50,7 +51,7 @@ export function createSourceProvider(config: Config, source: IsolatedSource): Qo
 function createUnguardedSource(config: Config, source: IsolatedSource): QobuzProvider {
   if (source === 'qobuzdl') return new QobuzDlProvider({ ...config, apiBaseUrl: config.apiBaseUrl ?? 'https://qobuz-dll.foreyou.workers.dev' });
   if (source === 'monochrome') return new MonochromeProvider(config);
-  if (source === 'deezer') return new RemoteAddonProvider(config);
+  if (source === 'deezer') return new DeezerFallbackProvider(config);
   if (source === 'eljohnzc') return new RemoteAddonProvider(config, config.eljohnzcBaseUrl, 'Eljohnzc');
   if (source === 'instable') return new InstableProvider(config);
   return new LastBabeProvider(config);
